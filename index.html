@@ -260,7 +260,7 @@ dialog .x{margin-top:18px}
 }
 
 /* ---------- speed: skip rendering work for off-screen sections ---------- */
-section:not(.hero),footer{content-visibility:auto;contain-intrinsic-size:auto 640px}
+section[id],footer[id],div[id]{scroll-margin-top:88px} a,button{touch-action:manipulation;-webkit-tap-highlight-color:rgba(249,115,22,.25)} .float-card{pointer-events:none}
 
 /* ---------- universal screen fit: 13" laptop → 4K monitor ---------- */
 html{overflow-x:clip}
@@ -539,12 +539,12 @@ html.desktop-mode .foot-grid{grid-template-columns:1.3fr 1fr 1fr 1.2fr}
       </div>
       <div class="dl-box reveal" id="desktop">
         <h3>Restaurant App for Desktop</h3>
-        <p>Running the counter on a big screen? Email us and we will send you the Restaurant App for Desktop for your Windows PC, laptop or MacBook — the full, live Restaurant App that runs in your browser.</p>
+        <p>Running the counter on a big screen? Download the Restaurant App for Desktop for your Windows PC, laptop or MacBook — the full, live Restaurant App that runs in your browser.</p>
         <div class="dl-btns">
-          <a class="dl-btn" href="mailto:support@foodidost.in?subject=Foodi%20Dost%20Restaurant%20App%20for%20Desktop">
+          <a class="dl-btn" href="FoodiDost-Restaurant-Desktop.html" download="FoodiDost-Restaurant-Desktop.html">
             <svg viewBox="0 0 24 24" fill="none" stroke="#f97316" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="m3.5 7 8.5 6 8.5-6"/></svg>
-            <span><small>For Windows PC, laptop &amp; MacBook</small><b>Get the Desktop App</b></span>
-            <span class="arr" aria-hidden="true">&#8599;</span>
+            <span><small>For Windows PC, laptop &amp; MacBook</small><b>Download Desktop App</b></span>
+            <span class="arr" aria-hidden="true">&#8595;</span>
           </a>
           <a class="dl-btn" href="https://play.google.com/store/apps/details?id=com.foodrush.restaurant" target="_blank" rel="noopener">
             <svg viewBox="0 0 24 24" fill="none" stroke="#35b264" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="2.5" width="10" height="19" rx="2.5"/><path d="M11 18.5h2"/></svg>
@@ -787,15 +787,28 @@ html.desktop-mode .foot-grid{grid-template-columns:1.3fr 1fr 1fr 1.2fr}
     hero.addEventListener('mouseleave', function(){ tilt.style.transform=''; });
   }
 
+  /* ---------- in-page anchors (reliable tap-to-section on phones) ---------- */
+  document.querySelectorAll('a[href^="#"]').forEach(function(a){
+    a.addEventListener('click', function(e){
+      var id = a.getAttribute('href').slice(1);
+      var target = id && document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      target.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      try { history.pushState(null, '', '#' + id); } catch (err) {}
+    });
+  });
+
   /* ---------- dialogs ---------- */
   document.querySelectorAll('[data-open]').forEach(function(btn){
     btn.addEventListener('click', function(){
       var d = document.getElementById(btn.getAttribute('data-open'));
-      if (d && d.showModal) d.showModal();
+      if (!d) return;
+      try { if (d.showModal) d.showModal(); else d.setAttribute('open',''); } catch (err) { d.setAttribute('open',''); }
     });
   });
   document.querySelectorAll('dialog [data-close]').forEach(function(btn){
-    btn.addEventListener('click', function(){ btn.closest('dialog').close(); });
+    btn.addEventListener('click', function(){ var d=btn.closest('dialog'); if(d.close) d.close(); else d.removeAttribute('open'); });
   });
   document.querySelectorAll('dialog').forEach(function(d){
     d.addEventListener('click', function(e){ if (e.target === d) d.close(); });
