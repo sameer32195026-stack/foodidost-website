@@ -8503,8 +8503,8 @@ function compResolve(cid){const c=S.complaints.find(x=>x.id===cid); if(c){c.stat
    order restaurant/rider/admin sabke paas live pahunchta hai. Rider ki
    online haaziri app_presence se sabko pata chalti hai. Agar library ya
    net na ho to app pehle ki tarah local mode me chalta rehta hai. */
-const SB_URL='https://hsahlbfzkywruermpnyd.supabase.co';
-const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImhzYWhsYmZ6a3l3cnVlcm1wbnlkIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI3MzM0OTUsImV4cCI6MjEwODMwOTQ5NX0.j7GDkwUoBPgP5aKgzmuuzwrP5eec9LKEtFoPSac59lg';
+const SB_URL='http://3.111.198.71:8000';
+const SB_ANON='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJyb2xlIjoiYW5vbiIsImlzcyI6InN1cGFiYXNlIiwiaWF0IjoxNzk2NzI2OTEwLCJleHAiOjIxMTIwODY5MTB9.yjknO9UEbMFUUzOql7iNuRZuy0PvSq7mxOQc-woCkQA';
 let sb=null, sbStarted=false, sbTimer=null, sbClean={}, sbPresenceFp='', sbPresenceAt=0, sbRestPresenceFp='', sbRestPresenceAt=0;
 function sbFp(o){const c={}; Object.keys(o).forEach(k=>{if(k!=='_u')c[k]=o[k];}); return JSON.stringify(c);}
 function sbSaveClean(){ /* REMOVAL-227: fingerprints are session-only - sbClean lives in memory; nothing is written to storage. */ }
@@ -9939,7 +9939,7 @@ if(window.addEventListener){
 if(window.addEventListener)window.addEventListener('storage',function(e){if(e.key==='foodrush_v1')reloadFromStorage();});
 setInterval(reloadFromStorage,3000);
 if(document.addEventListener){ document.addEventListener('focusout', function(e){ try{ const nt=e.relatedTarget; if(nt&&['INPUT','TEXTAREA','SELECT'].indexOf(nt.tagName)>=0)return; if(_kmRenderPending)setTimeout(function(){ try{ var _ae=document.activeElement; if(_ae&&['INPUT','TEXTAREA','SELECT'].indexOf(_ae.tagName)>=0)return; }catch(e){} kmRenderFlush(); },300); }catch(err){} }); document.addEventListener('keydown', function(e){ try{ if(e.key!=='Enter')return; const t=e.target; if(!t||t.tagName!=='INPUT')return; const map={rp_name:'rp_phone',rp_phone:'rp_pan',rp_pan:'rp_bike',rp_bike:'rp_dl',rp_dl:null,kmSetName:'kmSetPhone',kmSetPhone:null,kmRestOwnerName:'kmRestOwnerPhone',kmRestOwnerPhone:null}; if(!(t.id in map))return; e.preventDefault(); const nid=map[t.id]; if(nid){ const nx=document.getElementById(nid); if(nx)nx.focus(); else t.blur(); } else t.blur(); }catch(err){} }); }
-if(document.addEventListener)document.addEventListener('pointerdown',function primeAlert(){try{if(ALERT_SND&&ALERT_SND.indexOf('data:')===0){if(!alertAudio)alertAudio=new Audio(ALERT_SND); alertAudio.volume=0; var pr=alertAudio.play(); if(pr&&pr.then)pr.then(function(){try{alertAudio.pause(); alertAudio.volume=1;}catch(e){}});}}catch(e){} if(document.removeEventListener)document.removeEventListener('pointerdown',primeAlert);});
+/* SOUND-20261216 purana sound sab jagah: PC/phone unlock click+keyboard+touch par, success tak retry */try{ if(!localStorage.getItem('kmSoundPurana20261216')){ localStorage.setItem('kmSoundPurana20261216','1'); localStorage.setItem('kmSoundChoice','mp3'); try{localStorage.setItem('kmRestSoundSel','mp3');}catch(e){} } }catch(e){}if(document.addEventListener){ var __kmPrimeDone=false; var __kmPrime=function(){ if(__kmPrimeDone)return; try{ if(alertAudio&&!alertAudio.paused&&alertAudio.volume>0){__kmPrimeDone=true;return;} if(ALERT_SND&&ALERT_SND.indexOf('data:')===0){ if(!alertAudio)alertAudio=new Audio(ALERT_SND); alertAudio.volume=0; var pr=alertAudio.play(); var ok=function(){ try{alertAudio.pause(); alertAudio.currentTime=0; alertAudio.volume=1;}catch(e){} __kmPrimeDone=true; }; if(pr&&pr.then)pr.then(ok).catch(function(){ try{alertAudio.volume=1;}catch(e){} }); else ok(); } }catch(e){} }; ['pointerdown','click','keydown','touchstart'].forEach(function(ev){ document.addEventListener(ev,__kmPrime,true); }); }
 function kmBootError(msg){ try{ var old=document.getElementById('kmBootErr'); if(old)old.remove(); var ov=document.createElement('div'); ov.id='kmBootErr'; ov.style.cssText='position:fixed; inset:0; background:#FFF7ED; z-index:500; display:flex; align-items:center; justify-content:center; padding:20px'; ov.innerHTML='<div class="card modalcard" style="max-width:430px; width:100%; text-align:center; padding:24px"><div style="font-size:40px"></div><h2 style="margin:6px 0">App could not start</h2><p class="small mut" style="margin:8px 0">An error occurred at startup. Your data and active order are safe — this screen is only for trying again.</p><p class="small" style="word-break:break-all">'+esc(String(msg||'').slice(0,200))+'</p><div class="btnrow" style="justify-content:center"><button class="btn" id="kmBootRetry">Try again</button><button class="btn ghost" id="kmBootReload">\u21bb Reload app</button></div></div>'; document.body.appendChild(ov); ov.querySelector('#kmBootRetry').onclick=function(){ ov.remove(); try{ render(); }catch(e2){ kmBootError(e2.message||e2); } }; ov.querySelector('#kmBootReload').onclick=function(){ try{ save(); }catch(e){} try{ location.reload(); }catch(e){} }; }catch(e){} }
 try{ window.addEventListener('pageshow',function(ev){ try{ if(ev&&ev.persisted){ kmDesktopClearStoredLogin(); try{ if(typeof sb!=='undefined'&&sb&&sb.auth&&sb.auth.signOut)sb.auth.signOut({scope:'local'}); }catch(e){} try{ sb=null; }catch(e){} try{ sbLiveStarted=false; }catch(e){} try{ render(); }catch(e){} try{ kmConnAttempt(); }catch(e){} } }catch(e){} }); }catch(e){} /* DESKTOP SESSION: bfcache/back-forward restore requires Gmail OTP again; ordinary reload is not persisted and keeps the session */
 try{ kmBootLinkPeek(); }catch(e){} /* FIX-04-N2: peek the notification link before normal boot */
@@ -10128,6 +10128,35 @@ try{ kmPresenceVis(); }catch(e){} /* 2.343 P-HB: rider presence visibility handl
  function lpEnd230(){ if(lpT){ clearTimeout(lpT); lpT=null; } }
  document.addEventListener('touchend',lpEnd230,{passive:true,capture:true});
  document.addEventListener('touchcancel',lpEnd230,{passive:true,capture:true});
+})();
+</script>
+
+<script>
+/* FoodiDost Desktop auto-update: website se naya version khud aata hai */
+(function(){
+ var KM_DESKTOP_VERSION="2026.12.16.1";
+ window.KM_DESKTOP_VERSION=KM_DESKTOP_VERSION;
+ var MANIFEST="https://foodidost.in/desktop-version.txt";
+ var PAGE="https://foodidost.in/FoodiDost-Restaurant-Desktop.html";
+ function newer(a,b){var x=a.split('.').map(Number),y=b.split('.').map(Number);for(var i=0;i<Math.max(x.length,y.length);i++){if((x[i]||0)>(y[i]||0))return true;if((x[i]||0)<(y[i]||0))return false;}return false;}
+ function banner(v){if(document.getElementById('km-upd'))return;var b=document.createElement('div');b.id='km-upd';b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:999999;background:#1E7D46;color:#fff;padding:14px;border-radius:12px;font:600 15px system-ui;text-align:center;cursor:pointer';b.textContent='Naya version aa gaya hai — update karne ke liye yahan dabao';b.onclick=function(){apply(v);};document.body.appendChild(b);}
+ function apply(v){
+   try{if(sessionStorage.getItem('km_upd_tried')===v)return;sessionStorage.setItem('km_upd_tried',v);}catch(e){}
+   if(location.hostname==='foodidost.in'){location.replace(PAGE+'?v='+encodeURIComponent(v));return;}
+   fetch(PAGE+'?v='+encodeURIComponent(v),{cache:'no-store'}).then(function(r){return r.text();}).then(function(html){
+     if(html.indexOf('KM_DESKTOP_VERSION="'+v+'"')<0)throw 0;
+     document.open();document.write(html);document.close();
+   }).catch(function(){banner(v);});
+ }
+ var started=Date.now();
+ function check(){
+   fetch(MANIFEST+'?t='+Date.now(),{cache:'no-store'}).then(function(r){return r.text();}).then(function(t){
+     var v=(t||'').trim().split(/\s+/)[0];
+     if(v&&newer(v,KM_DESKTOP_VERSION)){ if(Date.now()-started<20000)apply(v); else banner(v); }
+   }).catch(function(){});
+ }
+ setTimeout(check,2500); setInterval(check,30*60*1000);
+ document.addEventListener('visibilitychange',function(){if(!document.hidden)check();});
 })();
 </script>
 </body>
