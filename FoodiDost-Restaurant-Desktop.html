@@ -11,7 +11,7 @@ try{ if(location.protocol==='content:'||location.protocol==='file:'){ location.r
 <script>
 /* FoodiDost Desktop auto-update: website se naya version khud aata hai — delete/download nahi */
 (function(){
- var KM_DESKTOP_VERSION="2026.12.17.2";
+ var KM_DESKTOP_VERSION="2026.12.17.3";
  window.KM_DESKTOP_VERSION=KM_DESKTOP_VERSION;
  var MANIFEST="https://foodidost.in/desktop-version.txt";
  var PAGE="https://foodidost.in/FoodiDost-Restaurant-Desktop.html";
@@ -404,7 +404,7 @@ return _f(u,ni);
 }catch(e){return r;}});};})();
 </script>
 <script src="supabase.min.js"></script>
-<script src="vendor/reticle-browser.js"></script>
+
 <script>window.LOCKED_ROLE='restaurant';</script>
 <script>/* FIX-04-N1 boot watchdog (26 Nov 2026): hideSplash is called exactly once at the end of boot - a throw anywhere before it left the app on a permanent blank (cream) screen with no retry. This timer starts with the page: if render() has not finished within 20 s (__kmBooted is set at the end of render()), force-hide the native splash and show a plain error/retry screen built with raw DOM only (no dependency on the main script). It never fires on a healthy boot (cleared at the boot tail after hideSplash) and never double-shows if kmBootError already painted (#kmBootErr check). It cannot fix a blank screen that comes from the native shell/WebView never loading this page at all - that half needs a shell check. */
 try{ window.__kmBootWatchdog=setTimeout(function(){ try{ if(window.__kmBooted)return; if(document.getElementById('kmBootErr'))return; try{ if(window.KMNative&&KMNative.hideSplash)KMNative.hideSplash(); }catch(e){} var ov=document.createElement('div'); ov.id='kmBootErr'; ov.style.cssText='position:fixed; inset:0; background:#FFF7ED; z-index:500; display:flex; align-items:center; justify-content:center; padding:20px'; ov.innerHTML='<div style="max-width:430px; width:100%; text-align:center; padding:24px; background:#fff; border-radius:16px; box-shadow:0 4px 24px rgba(0,0,0,.15)"><h2 style="margin:6px 0">App could not start</h2><p style="margin:8px 0; color:#666">The app took too long to start. Your data and active order are safe - tap below to try again.</p><div><button id="kmBootRetry" style="padding:10px 18px; font-weight:700; background:#EA580C; color:#fff; border:0; border-radius:10px; margin-right:8px">Try again</button><button id="kmBootReload" style="padding:10px 18px; font-weight:700; background:#fff; border:1px solid #ccc; border-radius:10px">Reload app</button></div></div>'; document.body.appendChild(ov); var rt=document.getElementById('kmBootRetry'); if(rt)rt.onclick=function(){ try{ ov.remove(); }catch(e){} try{ if(typeof render==='function'){ render(); return; } }catch(e){} try{ location.reload(); }catch(e){} }; var rl=document.getElementById('kmBootReload'); if(rl)rl.onclick=function(){ try{ location.reload(); }catch(e){} }; }catch(e){} },20000); }catch(e){}</script>
