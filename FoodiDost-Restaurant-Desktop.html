@@ -11,7 +11,7 @@ try{ if(location.protocol==='content:'||location.protocol==='file:'){ location.r
 <script>
 /* FoodiDost Desktop auto-update: website se naya version khud aata hai — delete/download nahi */
 (function(){
- var KM_DESKTOP_VERSION="2026.12.17.3";
+ var KM_DESKTOP_VERSION="2026.12.17.4";
  window.KM_DESKTOP_VERSION=KM_DESKTOP_VERSION;
  var MANIFEST="https://foodidost.in/desktop-version.txt";
  var PAGE="https://foodidost.in/FoodiDost-Restaurant-Desktop.html";
@@ -5920,7 +5920,7 @@ async function restOut(oid,btn){ if(!kmGuardAct(oid+'|out')){ toast('Already on 
    notify("customer"," "+oid+": your food is on the way — watch live tracking!"); toast("Rider is on the way"); render(); return; }
   if(r.ok&&r.data==="wrong-code"){ _rsRestore(); toast("Wrong code — enter the correct Pickup OTP shown for this order"); try{ if(inp)inp.select(); }catch(e){} return; }
   if(r.ok&&r.data==="locked"){ toast("Too many wrong attempts — pickup is locked for 15 minutes. It unlocks on its own — try again after 15 minutes."); render(); return; }
-  if(r.ok&&r.data==="not-assigned"){ toast("This phone is not the restaurant's registered phone for this order — open the app once on the restaurant's own phone so its binding refreshes, then try again"); render(); return; }
+  if(r.ok&&r.data==="not-assigned"){ toast("This device is not registered for this restaurant yet — wait a few seconds and try again, or open the restaurant app once on the restaurant phone"); render(); return; }
   if(r.ok&&r.data==="busy"){ if(await kmSelfPickupBusyReconcile(o,oid))return; toast("This order has already moved on (picked up / delivered / cancelled)"); render(); return; }
   if(r.ok&&r.data==="invalid"){ toast("This order was not found — pull to refresh and try again"); render(); return; }
   if(!r.ok&&(String(r.err||"").indexOf("timeout")>=0||String(r.err||"").toLowerCase().indexOf("abort")>=0)){ if(await kmSelfPickupBusyReconcile(o,oid))return; _rsRestore(); toast("Network timeout — tap Out for Delivery again to retry"); return; }
@@ -6015,7 +6015,7 @@ async function confirmDelivery(oid){
  }
  if(r.ok&&r.data==="wrong-code"){ toast('Wrong code — please enter the correct 4-digit code from the customer'); try{ inp.select(); }catch(e){} return; }
  if(r.ok&&r.data==="locked"){ toast('Too many wrong tries — delivery is locked for 15 minutes. It unlocks on its own — try again after 15 minutes.'); render(); return; }
- if(r.ok&&r.data==="not-assigned"){ try{ sbFetchAll(); }catch(e){} if(o&&o.selfDelivery){ toast('This phone is not the registered phone for this restaurant — delivery can be confirmed only from the registered phone'); } else { toast('This order is not assigned to this phone'); } render(); return; } /* 2.402 FIX-184C */
+ if(r.ok&&r.data==="not-assigned"){ try{ sbFetchAll(); }catch(e){} if(o&&o.selfDelivery){ toast('This device is not registered for this restaurant yet — wait a few seconds and try again, or confirm from the restaurant phone'); } else { toast('This order is not assigned to this phone'); } render(); return; } /* 2.402 FIX-184C */
  if(r.ok&&r.data==="busy"){ if(await kmDeliveryBusyReconcile(o,oid))return; try{ sbFetchAll(); }catch(e){} toast('This order has already moved on (picked up / delivered / cancelled)'); render(); return; } /* 2.352 M-8: 'busy' can also mean THIS phone's confirm already landed and its 'ok' reply was lost — reconcile against the server row before declaring the order moved on (pickup's F-OTP-R1 pattern) */
  if(r.ok&&r.data==="invalid"){ toast('This order was not found — pull to refresh and try again'); render(); return; }
  if(!r.ok&&(String(r.err||"").indexOf("timeout")>=0||String(r.err||"").toLowerCase().indexOf("abort")>=0)){ if(await kmDeliveryBusyReconcile(o,oid))return; } /* 2.352 M-8: a lost response after the server applied the delivery reconciles as success, never as a generic failure */
@@ -10418,6 +10418,101 @@ kmWdHistorySheetHTML=function(body){ var h=_kmWdHistSheet0(body);
   setTimeout(kmSabRestPayoutLine,50);
   return h+'<div id="kmSabRestPayout" style="padding:0 14px 14px"></div>'; };
 
+</script>
+
+<script>
+/* ===== PC-DESKTOP-SYNC-BIND-SOUND 20261217 (Desktop 2026.12.17.4) =====
+   Sameer PC photo 17 Dec 15:19 IST: (1) baar-baar Network issue / sync failed
+   (27 failed syncs) jabki order PC par dikh raha tha, (2) self-delivery pickup
+   par "registered phone" toast, (3) sound nahi aaya.
+   Wajah (code + live check): heavy sbFetchAll sb client se jata hai; Gmail
+   login ke baad authenticated role par r1 0-row/error de to silent-fail
+   streak badhta rehta hai, recovery sirf streak===3 par ek baar, banner
+   atka rehta hai — jabki anon slim poll order la raha hota hai. Bell bhi
+   kmSessSynced163 (ordersFetchOk) gate par ruk jata hai = sound band.
+   Binding: server rest_push_map me EK hi device hai; PC aur phone ek
+   dusre ki binding cheen lete hain.
+   Fix (Desktop-only, order flow/money untouched):
+   A) Anon REST orders poll (5 s, sirf restaurant, apna rest_id) — success
+      par merge + sync state heal (ordersFetchOk, streak 0, banner band,
+      bell gate khula). Asli network band ho to fetch fail, banner rehta hai.
+   B) Recovery dobara: streak>=3 aur last re-init >60 s to phir re-init.
+   C) PC device bind: km_rest_device_bind RPC (server SQL pack ke baad PC
+      alag se bound hoga, phone ki binding nahi cheenegi); RPC na ho to
+      purana rasta waisa hi, koi error nahi dikhta.
+   D) Sound unlock mazboot: har gesture par prime retry jab tak success,
+      AudioContext resume bhi; naya placed order aate hi syncAlarm. */
+(function(){
+ if(window.__kmPcFix1712)return; window.__kmPcFix1712=1;
+ var busy=false, lastBind=0, lastReinitTry=0;
+ function rid(){ try{ return (typeof kmOwnRestId==='function'&&kmOwnRestId())||UI.myRest||''; }catch(e){ return ''; } }
+ async function healPoll(){
+  if(busy)return;
+  try{
+   if(typeof S==='undefined'||S.role!=='restaurant')return;
+   var r=rid(); if(!r)return;
+   busy=true;
+   var url=SB_URL+'/rest/v1/app_orders?select=payload,status&rest_id=eq.'+encodeURIComponent(r)
+     +'&status=not.in.(delivered,cancelled,rejected)&order=updated_at.desc&limit=50';
+   var ctl=null, to=null;
+   try{ ctl=new AbortController(); to=setTimeout(function(){try{ctl.abort();}catch(e){}},20000); }catch(e){}
+   var resp=await fetch(url,{headers:kmRestHeaders(),signal:ctl?ctl.signal:undefined});
+   if(to)clearTimeout(to);
+   if(!resp||!resp.ok)return; /* asli network/server fail: banner jaisa hai waisa */
+   var rows=await resp.json();
+   if(!Array.isArray(rows))return;
+   /* 0 rows lekin local live order hai = silent fail, heal mat karo */
+   if(rows.length===0&&(S.orders||[]).some(function(o){return o&&o.restId===r&&['delivered','cancelled','rejected'].indexOf(o.status)<0;}))return;
+   sbMergeOrders(rows.map(function(x){ var pl=x.payload||{}; if(x.status&&pl.status!==x.status)pl.status=x.status; return pl; }));
+   S.lastOrdersSyncAt=Date.now(); S.ordersFetchOk=true; S.ordersFetchFails=0; S.syncFailStreak=0;
+   try{ kmFirstSyncDone=true; }catch(e){}
+   try{ kmOrdersBanner(false); }catch(e){}
+   try{ syncAlarm(); }catch(e){}
+  }catch(e){} finally{ busy=false; }
+ }
+ function bindPc(){
+  try{
+   if(typeof S==='undefined'||S.role!=='restaurant')return;
+   var r=rid(), tag=S.devTag||''; if(!r||!tag)return;
+   if(Date.now()-lastBind<60000)return; lastBind=Date.now();
+   kmRpc('km_rest_device_bind',{p_rest_id:r,p_dev_tag:tag,p_kind:'desktop'}).catch(function(){});
+  }catch(e){}
+ }
+ function recoverTick(){
+  try{
+   if(typeof S==='undefined')return;
+   if((S.syncFailStreak||0)>=3&&Date.now()-lastReinitTry>60000){
+     lastReinitTry=Date.now();
+     if(typeof kmOrdersSyncRecover230==='function')kmOrdersSyncRecover230();
+   }
+  }catch(e){}
+ }
+ /* D) sound unlock: gesture par prime, success tak retry */
+ var sndOk=false;
+ function primeSound(){
+  if(sndOk)return;
+  try{
+   var Ctx=window.AudioContext||window.webkitAudioContext;
+   if(Ctx){ if(!window.__kmPcCtx)window.__kmPcCtx=new Ctx(); if(window.__kmPcCtx.state==='suspended')window.__kmPcCtx.resume(); }
+   if(typeof ALERT_SND!=='undefined'&&ALERT_SND&&ALERT_SND.indexOf('data:')===0){
+     if(!alertAudio)alertAudio=new Audio(ALERT_SND);
+     if(alertAudio.paused){
+       alertAudio.volume=0;
+       var pr=alertAudio.play();
+       if(pr&&pr.then)pr.then(function(){ try{alertAudio.pause();alertAudio.currentTime=0;alertAudio.volume=1;}catch(e){} sndOk=true; try{syncAlarm();}catch(e){} })
+         .catch(function(){ try{alertAudio.volume=1;}catch(e){} });
+       else sndOk=true;
+     } else sndOk=true;
+   }
+  }catch(e){}
+ }
+ ['pointerdown','click','keydown','touchstart'].forEach(function(ev){
+   document.addEventListener(ev,function(){ primeSound(); bindPc(); },true);
+ });
+ setInterval(function(){ healPoll(); bindPc(); recoverTick(); },5000);
+ setTimeout(function(){ healPoll(); bindPc(); },1500);
+ document.addEventListener('visibilitychange',function(){ if(!document.hidden){ healPoll(); bindPc(); } });
+})();
 </script>
 </body>
 </html>
