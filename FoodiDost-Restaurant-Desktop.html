@@ -5,13 +5,21 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
 <title>FoodiDost Restaurant — Order Food Online in Narayankhed</title>
 <meta name="description" content="FoodiDost Restaurant — order food online in Narayankhed. Restaurants, live delivery tracking, restaurant panel, rider app and admin dashboard.">
+<meta name="theme-color" content="#EA580C">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="FoodiDost">
+
 <script>/* DESKTOP-ONLINE: downloaded copy (file/content) seedha website wale latest Desktop par jata hai — delete/download kabhi nahi, hamesha naya version. */
 try{ if(location.protocol==='content:'||location.protocol==='file:'){ location.replace('https://foodidost.in/FoodiDost-Restaurant-Desktop.html'); } }catch(e){}
 </script>
 <script>
 /* FoodiDost Desktop auto-update: website se naya version khud aata hai — delete/download nahi */
 (function(){
- var KM_DESKTOP_VERSION="2026.12.17.6";
+ var KM_DESKTOP_VERSION="2026.12.18.1";
  window.KM_DESKTOP_VERSION=KM_DESKTOP_VERSION;
  var MANIFEST="https://foodidost.in/desktop-version.txt";
  var PAGE="https://foodidost.in/FoodiDost-Restaurant-Desktop.html";
@@ -10602,6 +10610,34 @@ kmWdHistorySheetHTML=function(body){ var h=_kmWdHistSheet0(body);
  setTimeout(function(){ try{ kmLoginDevicesFetch(true); }catch(e){} },2000);
  setInterval(function(){ try{ kmLoginDevicesFetch(false); }catch(e){} },60000);
  document.addEventListener('visibilitychange',function(){ if(!document.hidden){ try{ kmLoginDevicesFetch(false); }catch(e){} } });
+})();
+</script>
+<script>
+/* iOS SHORTCUT (18 Dec 2026): iPhone Safari me download nahi hota — Share -> Add to Home Screen se shortcut banta hai. Android/Chrome par install prompt. Shortcut se khule to login yaad (Desktop session) direct andar. */
+(function(){
+ var deferred=null;
+ window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferred=e;show();});
+ function standalone(){try{return window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;}catch(e){return false;}}
+ function isIOS(){var ua=navigator.userAgent||'';return /iPhone|iPad|iPod/.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);}
+ function dismissed(){try{return localStorage.getItem('km_ios_shortcut_off')==='1';}catch(e){return false;}}
+ function show(){
+   if(standalone()||dismissed()||document.getElementById('km-shortcut'))return;
+   if(!isIOS()&&!deferred)return;
+   var b=document.createElement('div');b.id='km-shortcut';
+   b.style.cssText='position:fixed;left:12px;right:12px;bottom:12px;z-index:999998;background:#EA580C;color:#fff;padding:14px 44px 14px 14px;border-radius:14px;font:600 15px system-ui;box-shadow:0 8px 24px rgba(0,0,0,.25);cursor:pointer';
+   b.innerHTML=isIOS()?'Add shortcut: tap Share, then "Add to Home Screen"':'Add shortcut to Home Screen';
+   var x=document.createElement('span');x.textContent='\u00D7';
+   x.style.cssText='position:absolute;right:12px;top:8px;font-size:22px;line-height:1;padding:4px';
+   x.onclick=function(ev){ev.stopPropagation();try{localStorage.setItem('km_ios_shortcut_off','1');}catch(e){}b.remove();};
+   b.appendChild(x);
+   b.onclick=function(){
+     if(deferred){deferred.prompt();deferred.userChoice.then(function(){deferred=null;b.remove();});return;}
+     alert('iPhone shortcut:\n1. Neeche Share button dabao\n2. "Add to Home Screen" chuno\n3. Add dabao\nPhir home screen se FoodiDost khulega, login yaad rahega.');
+   };
+   document.body.appendChild(b);
+ }
+ if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',function(){setTimeout(show,1500);});
+ else setTimeout(show,1500);
 })();
 </script>
 </body>
