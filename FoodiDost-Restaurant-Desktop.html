@@ -19,7 +19,7 @@ try{ if(location.protocol==='content:'||location.protocol==='file:'){ location.r
 <script>
 /* FoodiDost Desktop auto-update: website se naya version khud aata hai — delete/download nahi */
 (function(){
- var KM_DESKTOP_VERSION="2026.12.18.1";
+ var KM_DESKTOP_VERSION="2026.12.19.1";
  window.KM_DESKTOP_VERSION=KM_DESKTOP_VERSION;
  var MANIFEST="https://foodidost.in/desktop-version.txt";
  var PAGE="https://foodidost.in/FoodiDost-Restaurant-Desktop.html";
@@ -447,7 +447,6 @@ const CATS=[
  {id:'chinese',name:'Chinese',icon:''},{id:'kebab',name:'Kebab',icon:''},
  {id:'juice',name:'Juice & Chaat',icon:''},{id:'dessert',name:'Dessert',icon:''},
  {id:'softdrinks',name:'Soft Drinks',icon:''},
- {id:'hotdrinks',name:'Hot Drinks',icon:''},
  {id:'mandi',name:'Mandi',icon:''},
  {id:'tahari',name:'Tahari',icon:''},
 ];
@@ -9288,7 +9287,7 @@ async function kmKvFetchVersions(){
  return {ok:false};
 }
 /* 2.349 FIX-12: effective category list — Admin's global list (S.kmCats, plain name strings) when present, else the built-in CATS. In global mode an entry's key IS its name; icons borrow the built-in match when one exists. */
-function kmCatList(){ try{ if(Array.isArray(S.kmCats)){ var _l=S.kmCats.map(function(n){ var ic=''; for(var i=0;i<CATS.length;i++){ if(CATS[i].name.toLowerCase()===String(n).toLowerCase()){ ic=CATS[i].icon; break; } } return {id:n,name:n,icon:ic}; }); /* MENU-TOGGLE 251125: split drinks survive the server list - a legacy 'Cold Drinks' entry becomes Soft + Hot, and either missing split name is appended, so the split works before Admin adds the two names to km_categories. */ var _has=function(nm){ for(var j=0;j<_l.length;j++){ if(String(_l[j].name).toLowerCase()===nm)return true; } return false; }; _l=_l.filter(function(c){ var ln=String(c.name).toLowerCase(); return ln!=='cold drinks'&&ln!=='drinks'; }); if(!_has('soft drinks'))_l.push({id:'Soft Drinks',name:'Soft Drinks',icon:''}); if(!_has('hot drinks'))_l.push({id:'Hot Drinks',name:'Hot Drinks',icon:''}); return _l; } }catch(e){} return CATS; }
+function kmCatList(){ try{ if(Array.isArray(S.kmCats)){ var _l=S.kmCats.map(function(n){ var ic=''; for(var i=0;i<CATS.length;i++){ if(CATS[i].name.toLowerCase()===String(n).toLowerCase()){ ic=CATS[i].icon; break; } } return {id:n,name:n,icon:ic}; }); /* MENU-TOGGLE 251125: split drinks survive the server list - a legacy 'Cold Drinks' entry becomes Soft + Hot, and either missing split name is appended, so the split works before Admin adds the two names to km_categories. */ var _has=function(nm){ for(var j=0;j<_l.length;j++){ if(String(_l[j].name).toLowerCase()===nm)return true; } return false; }; _l=_l.filter(function(c){ var ln=String(c.name).toLowerCase(); return ln!=='cold drinks'&&ln!=='drinks'; }); if(!_has('soft drinks'))_l.push({id:'Soft Drinks',name:'Soft Drinks',icon:''}); /* HOT-DRINK-DELETE-20261219 */ return _l; } }catch(e){} return CATS; }
 function kmCatMatch(r,name){ try{ var cs=(r&&r.cats)||[]; if(cs.indexOf(name)>=0)return true; var ln=String(name).toLowerCase(); for(var i=0;i<cs.length;i++){ if(String(cs[i]).toLowerCase()===ln)return true; } for(var j=0;j<CATS.length;j++){ if(CATS[j].name.toLowerCase()===ln&&cs.indexOf(CATS[j].id)>=0)return true; if(CATS[j].id.toLowerCase()===ln){ for(var k=0;k<cs.length;k++){ if(String(cs[k]).toLowerCase()===CATS[j].name.toLowerCase())return true; } } } if(ln==='softdrinks'||ln==='hotdrinks'||ln==='soft drinks'||ln==='hot drinks'||ln==='cold drinks'){ for(var d=0;d<cs.length;d++){ if(String(cs[d]).toLowerCase()==='drinks')return true; } } }catch(e){} return false; }
 /* 2.356: the Add-Item category picker and the Craving Photos manager follow Admin's LIVE category list — a category added in Admin appears in both instantly, like everywhere else. Built-in names keep their built-in ids as the item value (existing items keep matching); a new name rides as its own value and renders as its own group in the customer app. */
 function kmItemCatOptions(){ try{ if(Array.isArray(S.kmCats)){ return kmCatList().map(function(c){ var v=c.name; for(var i=0;i<CATS.length;i++){ if(CATS[i].name.toLowerCase()===String(c.name).toLowerCase()){ v=CATS[i].id; break; } } return '<option value="'+esc(v)+'">'+esc(c.name)+'</option>'; }).join(''); } }catch(e){} return CATS.map(function(c){ return '<option value="'+c.id+'">'+c.name+'</option>'; }).join('')+'<option value="north">North Indian</option><option value="thali">Thali</option><option value="snacks">Snacks</option>'; }
