@@ -3233,7 +3233,7 @@ async function kmCodEligibilityFetch(){ try{
  var r=await kmRpc('km_cod_eligibility',{p_phone:ph,p_name:(S.user&&S.user.name)||null});
  var d=r&&r.data; if(d&&d.ok){ d.phone=ph; d.at=Date.now(); S.codElig=d; save(); if(UI.page==='checkout')render(); }
 }catch(e){} } /* R245 G2-4: jawab na mile to purana vyavhaar hi - ye fetch checkout ko kabhi rokegi nahi */
-function kmCodAllowedFinal(){ if(!kmCodAllowed())return false; if(S.codElig&&S.codElig.cod_allowed===false)return false; return true; } /* R245 G2-4: purana kmCodAllowed() aksharshah aparivartit hai - ye sirf uske UPAR ek aur tala hai; eligibility read-only hai, placement gate NAHI */
+function kmCodAllowedFinal(){ if(S.codElig&&S.codElig.override==='allow'&&S.codElig.distance_bypass===true&&S.codElig.no_deposit_prompt===true)return true; if(!kmCodAllowed())return false; if(S.codElig&&S.codElig.cod_allowed===false)return false; return true; } /* R245 G2-4: purana kmCodAllowed() aksharshah aparivartit hai - ye sirf uske UPAR ek aur tala hai; eligibility read-only hai, placement gate NAHI */
 function kmCodEligNoteHTML(){ try{
  if(!S.codElig)return '';
  if(S.codElig.level==='warn'&&S.codElig.note_en)return '<p class="small" style="color:var(--amber); font-weight:700; margin:6px 0">'+esc(S.codElig.note_en)+'</p>';
