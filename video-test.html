@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FoodiDost Video Test</title>
+<style>
+body{margin:0;font-family:sans-serif;background:#111;color:#fff;text-align:center}
+h1{font-size:20px;margin:16px 8px}
+video{width:100%;max-width:480px;display:block;margin:0 auto;background:#000}
+#st{font-size:18px;font-weight:bold;margin:16px 8px;line-height:1.5}
+button{font-size:18px;padding:12px 28px;border:0;border-radius:999px;background:#f97316;color:#fff;font-weight:bold}
+</style>
+</head>
+<body>
+<h1>FoodiDost Video Test</h1>
+<video id="v" src="https://api.foodidost.in/storage/v1/object/public/promo-videos/uploads/1798719603546_FoodiDost_video_small.mp4" poster="https://api.foodidost.in/storage/v1/object/public/promo-videos/uploads/1798719603546_FoodiDost_video_small.jpg" muted autoplay loop playsinline controls preload="auto"></video>
+<div id="st">Video load ho rahi hai...</div>
+<button onclick="document.getElementById('v').play()">Play dabao</button>
+<script>
+var v=document.getElementById('v'),st=document.getElementById('st');
+function show(m){st.textContent=m;}
+v.addEventListener('playing',function(){show('VIDEO CHAL RAHI HAI');});
+v.addEventListener('error',function(){show('VIDEO ERROR: '+(v.error?v.error.code:'?'));},true);
+v.addEventListener('stalled',function(){show('Video ruk gayi hai, network slow hai');});
+setInterval(function(){
+  if(v.error){show('VIDEO ERROR: '+v.error.code);return;}
+  if(!v.paused&&v.currentTime>0){show('VIDEO CHAL RAHI HAI - '+v.currentTime.toFixed(1)+' second');}
+  else if(v.readyState>=2){show('Video taiyaar hai, Play dabao');}
+},1000);
+</script>
+</body>
+</html>
